@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solano Carreras | Pronósticos de Turf</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React y ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para traducir JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Animaciones personalizadas */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- COMPONENTES DE ICONOS (SVG) ---
+        // Convertidos manualmente para que funcionen sin imports externos
+        const Menu = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+        const X = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M18 6 6 18"/><path d="m6 6 18 18"/></svg>;
+        const Trophy = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>;
+        const Users = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+        const Facebook = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>;
+        const Instagram = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>;
+        const Phone = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>;
+        const Star = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+        const FileText = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>;
+        const Search = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>;
+        const TrendingUp = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+        const Quote = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/></svg>;
+        const MapPin = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>;
+        const ExternalLink = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>;
+        const Tv = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>;
+
+        const App = () => {
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+          // --- SEGURIDAD ANTI-BOTS ---
+          // 1. WhatsApp
+          const waDomain = "https://chat.whatsapp.com/";
+          const waCode = "CCCu7a5XAgb88vwLjtYX3z";
+          
+          const handleWhatsAppClick = (e) => {
+            e.preventDefault();
+            const fullLink = waDomain + waCode;
+            window.open(fullLink, '_blank', 'noopener,noreferrer');
+          };
+
+          // 2. Facebook
+          const fbDomain = "https://www.facebook.com/";
+          const fbProfileId = "profile.php?id=61554733896559";
+
+          const handleFacebookClick = (e) => {
+            e.preventDefault();
+            const fullLink = fbDomain + fbProfileId;
+            window.open(fullLink, '_blank', 'noopener,noreferrer');
+          };
+
+          // 3. Instagram (Nuevo)
+          const igDomain = "https://www.instagram.com/";
+          const igProfile = "luisalberto.rodriguez.7796420/";
+
+          const handleInstagramClick = (e) => {
+            e.preventDefault();
+            const fullLink = igDomain + igProfile;
+            window.open(fullLink, '_blank', 'noopener,noreferrer');
+          };
+
+
+          // --- SERVICIOS ---
+          const services = [
+            {
+              title: "La Tabla Diaria",
+              desc: "Tu grilla completa con 1º, 2º y 3º término para todas las carreras. Información clara, ordenada y precisa, tal cual la ves en nuestras anotaciones.",
+              icon: <FileText className="w-8 h-8 text-amber-400" />,
+              highlight: false
+            },
+            {
+              title: "Sintonía Fina",
+              desc: "El análisis que marca la diferencia. No solo te damos el número, te explicamos el porqué: 'sobra la categoría', 'gana de punta a punta' o ese dato de pista exclusivo.",
+              icon: <Search className="w-8 h-8 text-amber-400" />,
+              highlight: true
+            },
+            {
+              title: "The Best Bet",
+              desc: "La Fija indiscutida. Como le dicen los americanos: 'La Mejor Apuesta'. Es nuestro candidato de fierro, el caballo que elegimos para ganar o ganar.",
+              icon: <Star className="w-8 h-8 text-amber-400" />,
+              highlight: false
+            },
+            {
+              title: "La Popular Salidera",
+              desc: "El dato del final. La jugada estudiada exclusivamente para la última carrera, pensada para que te vayas a casa con los bolsillos llenos.",
+              icon: <TrendingUp className="w-8 h-8 text-amber-400" />,
+              highlight: false
+            }
+          ];
+
+          return (
+            <div className="min-h-screen bg-slate-900 text-slate-100 font-sans">
+              {/* Navbar */}
+              <nav className="fixed w-full z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex items-center justify-between h-20">
+                    {/* Logo - RUTA CARPETA IMG */}
+                    <div className="flex-shrink-0 flex items-center gap-2">
+                      <img 
+                        src="img/logo.jpg" 
+                        alt="Solano Carreras Logo" 
+                        className="h-10 w-auto rounded-lg shadow-lg shadow-emerald-900/50"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = "https://placehold.co/40x40/059669/ffffff?text=SC";
+                        }}
+                      />
+                      <span className="font-bold text-xl tracking-wider text-white uppercase">Solano Carreras</span>
+                    </div>
+                    
+                    {/* Desktop Menu */}
+                    <div className="hidden md:flex items-center space-x-8">
+                      <a href="#inicio" className="hover:text-emerald-400 transition-colors text-sm font-medium">Inicio</a>
+                      <a href="#servicios" className="hover:text-emerald-400 transition-colors text-sm font-medium">Servicios</a>
+                      
+                      {/* Social Links Desktop */}
+                      <div className="flex items-center gap-3 border-l border-slate-700 pl-6">
+                        <button 
+                          onClick={handleInstagramClick} 
+                          className="text-slate-400 hover:text-pink-500 transition-colors cursor-pointer"
+                          title="Seguinos en Instagram"
+                        >
+                          <Instagram size={20} />
+                        </button>
+                        <button 
+                          onClick={handleFacebookClick} 
+                          className="text-slate-400 hover:text-blue-500 transition-colors cursor-pointer"
+                          title="Seguinos en Facebook"
+                        >
+                          <Facebook size={20} />
+                        </button>
+                        <button 
+                          onClick={handleWhatsAppClick}
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2 rounded-full font-bold transition-all transform hover:scale-105 flex items-center gap-2 text-sm shadow-md shadow-emerald-900/20 cursor-pointer"
+                        >
+                          <Users size={16} />
+                          Grupo WhatsApp
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Mobile menu button */}
+                    <div className="-mr-2 flex md:hidden">
+                      <button
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        className="bg-slate-800 inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-700 focus:outline-none"
+                      >
+                        {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mobile Menu */}
+                {isMenuOpen && (
+                  <div className="md:hidden bg-slate-800 border-b border-slate-700 shadow-xl">
+                    <div className="px-4 pt-4 pb-6 space-y-3">
+                      <a href="#inicio" onClick={() => setIsMenuOpen(false)} className="hover:bg-slate-700 block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                      <a href="#servicios" onClick={() => setIsMenuOpen(false)} className="hover:bg-slate-700 block px-3 py-2 rounded-md text-base font-medium">Servicios</a>
+                      
+                      <div className="border-t border-slate-700 pt-4 mt-2 flex flex-col gap-3">
+                         <button onClick={handleInstagramClick} className="flex items-center gap-3 text-slate-300 hover:text-pink-400 px-3 w-full text-left cursor-pointer">
+                            <Instagram size={20} />
+                            <span>Ir a Instagram</span>
+                         </button>
+                         <button onClick={handleFacebookClick} className="flex items-center gap-3 text-slate-300 hover:text-blue-400 px-3 w-full text-left cursor-pointer">
+                            <Facebook size={20} />
+                            <span>Ir a Facebook</span>
+                         </button>
+                         <button onClick={handleWhatsAppClick} className="bg-emerald-600 text-white w-full px-3 py-3 rounded-lg text-center font-bold flex items-center justify-center gap-2 cursor-pointer">
+                            <Users size={18} />
+                            Unirse al Grupo
+                         </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </nav>
+
+              {/* Hero Section */}
+              <section id="inicio" className="relative pt-24 pb-16 md:pt-40 md:pb-32 overflow-hidden">
+                <div className="absolute inset-0 z-0">
+                  {/* RUTA CARPETA IMG */}
+                  <img 
+                    src="img/fondo_carreras.jpg" 
+                    alt="Carrera de caballos turf acción" 
+                    className="w-full h-full object-cover opacity-30"
+                    onError={(e) => {
+                       e.target.onerror = null;
+                       e.target.src = "https://placehold.co/1920x1080/1e293b/10b981?text=Fondo+Carreras";
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/40"></div>
+                </div>
+
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                  <span className="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold mb-8 animate-fade-in-up uppercase tracking-widest">
+                    <Star size={14} /> Consultora de Turf
+                  </span>
+                  <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight mb-8 leading-tight">
+                    Tus pronósticos para <br className="hidden md:block" />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-300 filter drop-shadow-lg">
+                      San Isidro, Palermo y La Plata
+                    </span>
+                  </h1>
+                  <p className="mt-4 max-w-2xl mx-auto text-xl text-slate-300 mb-12 leading-relaxed">
+                    Sumate a la comunidad de ganadores. Información precisa, Sintonía Fina y el compromiso de siempre.
+                  </p>
+                  <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <button 
+                      onClick={handleWhatsAppClick}
+                      className="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-lg shadow-lg shadow-emerald-900/50 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 cursor-pointer"
+                    >
+                      <Users size={20} />
+                      Unirse al Grupo
+                    </button>
+                    <button 
+                      onClick={handleFacebookClick}
+                      className="px-8 py-4 bg-blue-700/20 hover:bg-blue-600/30 text-blue-100 border border-blue-500/30 rounded-lg font-semibold transition-all flex items-center justify-center gap-3 backdrop-blur-sm cursor-pointer"
+                    >
+                      <Facebook size={20} />
+                      Facebook
+                    </button>
+                    <button 
+                      onClick={handleInstagramClick}
+                      className="px-8 py-4 bg-pink-700/20 hover:bg-pink-600/30 text-pink-100 border border-pink-500/30 rounded-lg font-semibold transition-all flex items-center justify-center gap-3 backdrop-blur-sm cursor-pointer"
+                    >
+                      <Instagram size={20} />
+                      Instagram
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* Services Section */}
+              <section id="servicios" className="py-24 bg-slate-800/30 relative">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="text-center mb-16">
+                    <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Nuestros Servicios</h2>
+                    <div className="h-1 w-20 bg-emerald-500 mx-auto rounded-full"></div>
+                    <p className="mt-4 text-slate-400 max-w-2xl mx-auto">
+                      No es solo suerte, es estudio. Diseñado para el apostador exigente.
+                    </p>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {services.map((service, index) => (
+                      <div 
+                        key={index} 
+                        className={`bg-slate-900/80 backdrop-blur rounded-xl p-8 border transition-all duration-300 group hover:-translate-y-2 ${service.highlight ? 'border-emerald-500/50 shadow-xl shadow-emerald-900/20 bg-slate-900' : 'border-slate-700 hover:border-emerald-500/30'}`}
+                      >
+                        <div className="mb-6 p-4 bg-slate-800 rounded-2xl w-fit group-hover:bg-slate-700 transition-colors shadow-inner">
+                          {service.icon}
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-3">{service.title}</h3>
+                        <p className="text-slate-400 text-sm leading-relaxed">
+                          {service.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Why Us (USP) Section */}
+              <section className="py-24 relative overflow-hidden bg-slate-900">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="lg:grid lg:grid-cols-2 lg:gap-20 items-center">
+                    <div className="mb-12 lg:mb-0 order-2 lg:order-1">
+                      <h2 className="text-3xl md:text-4xl font-bold text-white mb-8">
+                        ¿Por qué elegir a <span className="text-emerald-400">Solano Carreras</span>?
+                      </h2>
+                      <div className="space-y-8">
+                         {/* Nuevo Item: TV Oficial */}
+                        <div className="flex gap-5">
+                          <div className="flex-shrink-0">
+                            <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <Tv size={28} />
+                            </div>
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-white">Presencia en TV Oficial</h3>
+                            <p className="mt-2 text-slate-400 leading-relaxed">
+                              Nuestros pronósticos son referencia. Aparecemos en <strong>"Pronósticos de los Medios"</strong> de la transmisión oficial del Hipódromo de La Plata, carrera por carrera.
+                            </p>
+                            {/* IMAGEN TIRA DE MEDIOS AGREGADA AQUÍ */}
+                            <img 
+                              src="img/tira_medios.jpg" 
+                              alt="Solano Carreras en Pronósticos de los Medios - Hipódromo de La Plata" 
+                              className="mt-4 rounded-lg border border-slate-700 shadow-lg w-full max-w-xs hover:scale-105 transition-transform duration-300 cursor-pointer"
+                              title="Captura de la transmisión oficial"
+                              onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = "https://placehold.co/400x250/1e293b/10b981?text=Pronosticos+de+los+Medios";
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-5">
+                          <div className="flex-shrink-0">
+                            <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <Search size={28} />
+                            </div>
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-white">Sintonía Fina Real</h3>
+                            <p className="mt-2 text-slate-400 leading-relaxed">
+                              No tiramos números por tirar. Cada "The Best Bet" tiene un porqué: análisis de video, estado de la pista y ese "ojo" que solo da la experiencia.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-5">
+                          <div className="flex-shrink-0">
+                            <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <Quote size={28} />
+                            </div>
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-white">Trato Personalizado</h3>
+                            <p className="mt-2 text-slate-400 leading-relaxed">
+                              Sin intermediarios. Te respondemos nosotros, con la informalidad y confianza de una charla en la tribuna.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-5">
+                          <div className="flex-shrink-0">
+                            <div className="flex items-center justify-center h-14 w-14 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <MapPin size={28} />
+                            </div>
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-white">Cobertura Total</h3>
+                            <p className="mt-2 text-slate-400 leading-relaxed">
+                              Desde los grandes clásicos hasta las carreras condicionales. Servicio nacional e internacional.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Image Composition */}
+                    <div className="relative order-1 lg:order-2">
+                       <div className="absolute -inset-4 bg-emerald-500/20 rounded-2xl blur-2xl"></div>
+                       {/* RUTA CARPETA IMG */}
+                       <img 
+                        src="img/luis.jpg" 
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = "https://placehold.co/600x800/1e293b/10b981?text=Luis+Alberto+en+el+Hipodromo";
+                        }}
+                        alt="Luis Alberto Rodriguez, Pronosticador en el hipódromo" 
+                        className="relative rounded-2xl shadow-2xl border border-slate-700 w-full transform hover:scale-[1.02] transition-transform duration-500 object-cover"
+                      />
+                      <div className="absolute -bottom-6 -left-6 bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-xl hidden md:block">
+                        <div className="flex items-center gap-4">
+                          <div className="bg-amber-400/20 p-3 rounded-full">
+                            <Trophy className="text-amber-400 w-8 h-8" />
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-xs uppercase tracking-wider font-bold">Pronosticador Profesional</p>
+                            <p className="text-white font-bold text-lg">Luis Alberto Rodriguez</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Hipódromos Oficiales Section */}
+              <section className="py-20 bg-slate-800/50 border-t border-slate-800">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                   <div className="text-center mb-10">
+                     <h2 className="text-3xl font-bold text-white">Hipódromos Oficiales</h2>
+                     <p className="text-slate-400 mt-2">Acceso directo a las páginas oficiales de los principales hipódromos.</p>
+                   </div>
+                   <div className="grid md:grid-cols-3 gap-6">
+                      {/* San Isidro */}
+                      <a href="https://hipodromosanisidro.com/" target="_blank" rel="noopener noreferrer" className="group bg-slate-900 rounded-xl border border-slate-700 overflow-hidden hover:border-emerald-500/50 transition-all hover:-translate-y-1 block">
+                          <div className="h-48 overflow-hidden relative bg-white">
+                               <img src="img/hipodromo_sanisidro.jpg" alt="Hipódromo de San Isidro" className="w-full h-full object-contain p-2" onError={(e) => {e.target.onerror = null; e.target.src = "https://placehold.co/600x400/064e3b/ffffff?text=San+Isidro";}} />
+                          </div>
+                          <div className="p-6 text-center">
+                              <h3 className="text-xl font-bold text-white mb-2">San Isidro</h3>
+                              <span className="inline-flex items-center text-emerald-400 text-sm font-bold group-hover:underline">
+                                  Visitar Web <ExternalLink size={14} className="ml-1" />
+                              </span>
+                          </div>
+                      </a>
+                      
+                      {/* Palermo */}
+                      <a href="https://www.palermo.com.ar/es" target="_blank" rel="noopener noreferrer" className="group bg-slate-900 rounded-xl border border-slate-700 overflow-hidden hover:border-amber-500/50 transition-all hover:-translate-y-1 block">
+                          <div className="h-48 overflow-hidden relative bg-white">
+                               <img src="img/hipodromo_palermo.jpg" alt="Hipódromo de Palermo" className="w-full h-full object-contain p-2" onError={(e) => {e.target.onerror = null; e.target.src = "https://placehold.co/600x400/78350f/ffffff?text=Palermo";}} />
+                          </div>
+                          <div className="p-6 text-center">
+                              <h3 className="text-xl font-bold text-white mb-2">Palermo</h3>
+                              <span className="inline-flex items-center text-amber-400 text-sm font-bold group-hover:underline">
+                                  Visitar Web <ExternalLink size={14} className="ml-1" />
+                              </span>
+                          </div>
+                      </a>
+                      
+                      {/* La Plata */}
+                      <a href="https://www.hipodromolaplata.gba.gov.ar/ns2012/ini/index.php" target="_blank" rel="noopener noreferrer" className="group bg-slate-900 rounded-xl border border-slate-700 overflow-hidden hover:border-blue-500/50 transition-all hover:-translate-y-1 block">
+                          <div className="h-48 overflow-hidden relative bg-white">
+                               <img src="img/hipodromo_laplata.jpg" alt="Hipódromo de La Plata" className="w-full h-full object-contain p-2" onError={(e) => {e.target.onerror = null; e.target.src = "https://placehold.co/600x400/1e3a8a/ffffff?text=La+Plata";}} />
+                          </div>
+                          <div className="p-6 text-center">
+                              <h3 className="text-xl font-bold text-white mb-2">La Plata</h3>
+                              <span className="inline-flex items-center text-blue-400 text-sm font-bold group-hover:underline">
+                                  Visitar Web <ExternalLink size={14} className="ml-1" />
+                              </span>
+                          </div>
+                      </a>
+                   </div>
+                </div>
+              </section>
+
+              {/* Social Media Integration Section */}
+              <section className="py-20 bg-blue-900/20 border-y border-blue-900/30">
+                <div className="max-w-4xl mx-auto px-4 text-center">
+                  <div className="flex justify-center gap-4 mb-6">
+                    <div className="inline-block p-3 rounded-full bg-blue-600/20">
+                      <Facebook className="w-8 h-8 text-blue-400" />
+                    </div>
+                    <div className="inline-block p-3 rounded-full bg-pink-600/20">
+                      <Instagram className="w-8 h-8 text-pink-400" />
+                    </div>
+                  </div>
+                  <h2 className="text-3xl font-bold text-white mb-4">Seguinos en Redes Sociales</h2>
+                  <p className="text-slate-300 text-lg mb-8 max-w-2xl mx-auto">
+                    ¿Querés ver la "Sintonía Fina" en acción y los resultados al instante? Unite a nuestra comunidad.
+                  </p>
+                  <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <button 
+                      onClick={handleFacebookClick}
+                      className="inline-flex items-center justify-center px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-900/40 cursor-pointer"
+                    >
+                      <Facebook size={18} className="mr-2" /> Facebook
+                    </button>
+                    <button 
+                      onClick={handleInstagramClick}
+                      className="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white rounded-lg font-bold transition-all shadow-lg shadow-pink-900/40 cursor-pointer"
+                    >
+                      <Instagram size={18} className="mr-2" /> Instagram
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* Footer */}
+              <footer className="bg-slate-950 py-16 border-t border-slate-900">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="grid md:grid-cols-4 gap-12 mb-12">
+                    <div className="col-span-1 md:col-span-2">
+                      <div className="flex items-center gap-2 mb-6">
+                        <img src="img/logo.jpg" alt="Solano Carreras Logo" className="h-10 w-auto rounded-lg shadow-lg shadow-emerald-900/50" onError={(e) => {e.target.onerror = null; e.target.src = "https://placehold.co/40x40/059669/ffffff?text=SC";}} />
+                        <span className="font-bold text-xl text-white uppercase tracking-wider">Solano Carreras</span>
+                      </div>
+                      <p className="text-slate-500 text-sm leading-relaxed max-w-sm mb-6">
+                        Consultora líder en pronósticos de turf. Brindamos información de calidad con Sintonía Fina para los principales hipódromos.
+                      </p>
+                      <div className="flex gap-4">
+                        <button onClick={handleInstagramClick} className="bg-slate-900 p-2 rounded-full text-slate-400 hover:text-white hover:bg-pink-600 transition-all cursor-pointer">
+                          <Instagram size={20} />
+                        </button>
+                        <button onClick={handleFacebookClick} className="bg-slate-900 p-2 rounded-full text-slate-400 hover:text-white hover:bg-blue-600 transition-all cursor-pointer">
+                          <Facebook size={20} />
+                        </button>
+                        <button onClick={handleWhatsAppClick} className="bg-slate-900 p-2 rounded-full text-slate-400 hover:text-white hover:bg-emerald-600 transition-all cursor-pointer">
+                          <Phone size={20} />
+                        </button>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-bold text-white mb-6">Navegación</h4>
+                      <ul className="space-y-3 text-slate-400 text-sm">
+                        <li><a href="#inicio" className="hover:text-emerald-400 transition-colors">Inicio</a></li>
+                        <li><a href="#servicios" className="hover:text-emerald-400 transition-colors">Servicios</a></li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-bold text-white mb-6">Contacto</h4>
+                      <ul className="space-y-4 text-slate-400 text-sm">
+                        <li className="flex items-start gap-3">
+                          <Users size={16} className="text-emerald-500 mt-1" />
+                          <span>Comunidad: <br />
+                            <button onClick={handleWhatsAppClick} className="text-white hover:text-emerald-400 text-left cursor-pointer">
+                              Grupo de WhatsApp
+                            </button>
+                          </span>
+                        </li>
+                        <li className="flex items-start gap-3">
+                          <MapPin size={16} className="text-emerald-500 mt-1" />
+                          <span>Argentina <br />(Servicio Internacional)</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  
+                  <div className="border-t border-slate-900 pt-8 text-center text-slate-600 text-xs flex flex-col items-center gap-2">
+                    <p className="flex flex-wrap justify-center items-center gap-1">
+                        <a href="https://www.solano-carreras.com.ar" className="hover:text-emerald-400 transition-colors">web solano carreras</a> 
+                        <span>© 2026 por</span> 
+                        <a href="https://ejemplo.com" className="hover:text-emerald-400 transition-colors">Ezequiel Adonis Gallemi cruseño</a>
+                    </p>
+                    <div className="flex flex-wrap justify-center items-center gap-1">
+                        <span>tiene licencia</span> 
+                        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition-colors font-semibold">CC BY-NC-ND 4.0</a>
+                        <div className="flex items-center ml-1 opacity-80 hover:opacity-100 transition-opacity">
+                            <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style={{height: '1.2em', marginLeft: '0.2em'}} />
+                            <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" style={{height: '1.2em', marginLeft: '0.2em'}} />
+                            <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC" style={{height: '1.2em', marginLeft: '0.2em'}} />
+                            <img src="https://mirrors.creativecommons.org/presskit/icons/nd.svg" alt="ND" style={{height: '1.2em', marginLeft: '0.2em'}} />
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              </footer>
+
+              {/* Floating WhatsApp Button */}
+              <button 
+                onClick={handleWhatsAppClick}
+                className="fixed bottom-6 right-6 z-50 bg-emerald-600 hover:bg-emerald-500 text-white p-4 rounded-full shadow-lg shadow-emerald-600/30 transition-all transform hover:scale-110 group cursor-pointer"
+                aria-label="Unirse al Grupo de WhatsApp"
+              >
+                <Phone size={28} fill="currentColor" className="group-hover:animate-pulse" />
+                <span className="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-white text-slate-900 px-3 py-1 rounded-lg text-xs font-bold shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none hidden md:block">
+                  ¡Unite al grupo!
+                </span>
+              </button>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
